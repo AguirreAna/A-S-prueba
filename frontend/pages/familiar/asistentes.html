@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Directorio de Asistentes Sanitarios | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+
+<body class="bg-light">
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-4">
+
+    <div class="mb-4">
+      <h1 class="h3 fw-bold text-dark mb-1"><i class="bi bi-people-fill text-success me-2"></i>Asistentes Sanitarios</h1>
+      <p class="text-muted mb-0">Encuentra profesionales calificados según la especialidad, valoración y disponibilidad.</p>
+    </div>
+
+    <!-- Barra de Filtros -->
+    <div class="card card-custom p-4 shadow-sm mb-4 bg-white">
+      <form id="filtrosForm" class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label for="busquedaInput" class="form-label small fw-medium">Buscar por nombre o palabra clave</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+            <input type="text" id="busquedaInput" class="form-control" placeholder="Ej. Alejandra, Kinesiología...">
+          </div>
+        </div>
+
+        <div class="col-md-3">
+          <label for="especializacionSelect" class="form-label small fw-medium">Especialidad</label>
+          <select id="especializacionSelect" class="form-select">
+            <option value="">Todas las especialidades</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label for="minRatingSelect" class="form-label small fw-medium">Puntuación Mínima</label>
+          <select id="minRatingSelect" class="form-select">
+            <option value="">Cualquier puntuación</option>
+            <option value="4.5">4.5 o más ⭐</option>
+            <option value="4.0">4.0 o más ⭐</option>
+            <option value="3.0">3.0 o más ⭐</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <div class="form-check form-switch mb-2">
+            <input class="form-check-input" type="checkbox" id="disponibleCheck">
+            <label class="form-check-label small fw-medium" for="disponibleCheck">Solo disponibles</label>
+          </div>
+          <button type="submit" class="btn btn-success w-100"><i class="bi bi-funnel-fill me-1"></i> Aplicar Filtros</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Grid de Asistentes -->
+    <div id="asistentes-grid" class="row g-4 mb-4">
+      <div class="col-12 text-center py-5">
+        <div class="spinner-border text-success" role="status"></div>
+        <p class="text-muted mt-2">Cargando asistentes...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/navbar.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      // Permitir acceso público o a familiares
+      await cargarEspecializaciones();
+
+      // Leer parámetros iniciales de la URL
+      const urlParams = new URLSearchParams(window.location.search);
+      if (urlParams.get("busqueda")) document.getElementById("busquedaInput").value = urlParams.get("busqueda");
+      if (urlParams.get("especializacion")) document.getElementById("especializacionSelect").value = urlParams.get("especializacion");
+      if (urlParams.get("disponible") === "true") document.getElementById("disponibleCheck").checked = true;
+
+      await buscarAsistentes();
+
+      document.getElementById("filtrosForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await buscarAsistentes();
+      });
+    });
+
+    async function cargarEspecializaciones() {
+      try {
+        const res = await API.get("/api/especializaciones");
+        const select = document.getElementById("especializacionSelect");
+        if (res.success && Array.isArray(res.data)) {
+          res.data.forEach(esp => {
+            const opt = document.createElement("option");
+            opt.value = esp.id;
+            opt.textContent = esp.nombre;
+            select.appendChild(opt);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function buscarAsistentes() {
+      const busqueda = document.getElementById("busquedaInput").value.trim();
+      const especializacion = document.getElementById("especializacionSelect").value;
+      const minRating = document.getElementById("minRatingSelect").value;
+      const disponible = document.getElementById("disponibleCheck").checked;
+
+      const params = {};
+      if (busqueda) params.busqueda = busqueda;
+      if (especializacion) params.especializacion = especializacion;
+      if (minRating) params.minRating = minRating;
+      if (disponible) params.disponible = "true";
+
+      const grid = document.getElementById("asistentes-grid");
+      grid.innerHTML = `
+        <div class="col-12 text-center py-5">
+          <div class="spinner-border text-success" role="status"></div>
+          <p class="text-muted mt-2">Buscando asistentes...</p>
+        </div>
+      `;
+
+      try {
+        const res = await API.get("/api/asistentes", params);
+        if (res.success && Array.isArray(res.data)) {
+          if (res.data.length === 0) {
+            grid.innerHTML = `
+              <div class="col-12 text-center py-5">
+                <i class="bi bi-emoji-neutral fs-1 text-muted"></i>
+                <p class="text-muted mt-2">No se encontraron asistentes con los filtros seleccionados.</p>
+                <button class="btn btn-outline-success btn-sm mt-2" onclick="limpiarFiltros()">Limpiar filtros</button>
+              </div>
+            `;
+            return;
+          }
+
+          grid.innerHTML = res.data.map(ast => {
+            const nombreCompleto = ast.usuario ? `${ast.usuario.nombre} ${ast.usuario.apellido}` : 'Asistente Sanitario';
+            const rating = ast.valoracion_promedio || '5.0';
+            const totalVal = ast.total_valoraciones || 0;
+
+            return `
+              <div class="col-md-6 col-lg-4">
+                <div class="card card-custom h-100 p-4 shadow-sm card-hover d-flex flex-column">
+                  <div class="d-flex align-items-center gap-3 mb-3">
+                    <img src="${ast.foto || '/assets/default-avatar.svg'}" alt="${nombreCompleto}" class="avatar-img avatar-lg shadow-sm">
+                    <div>
+                      <h5 class="fw-bold mb-1 text-dark">${nombreCompleto}</h5>
+                      <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mb-1">
+                        <i class="bi bi-star-fill text-warning me-1"></i> ${rating} (${totalVal})
+                      </span>
+                      <div>
+                        <span class="status-indicator ${ast.disponible ? 'available' : 'unavailable'}"></span>
+                        <small class="text-muted">${ast.disponible ? 'Disponible' : 'No disponible'}</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <p class="text-muted small mb-3">${ast.descripcion || 'Asistente sanitario capacitado para cuidados domiciliarios.'}</p>
+
+                  <div class="d-flex flex-wrap gap-1 mb-3">
+                    ${(ast.especializaciones || []).map(e => `<span class="badge bg-light text-dark border">${e.nombre}</span>`).join('')}
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center pt-3 border-top mt-auto">
+                    <div>
+                      <small class="text-muted d-block" style="font-size: 11px;">Tarifa aproximada</small>
+                      <span class="fw-bold text-success fs-5">$${ast.tarifa_hora || 15}/h</span>
+                    </div>
+                    <div class="d-flex gap-2">
+                      <a href="/pages/familiar/asistente-detalle.html?id=${ast.id}" class="btn btn-outline-success btn-sm px-3">Ver Perfil</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      } catch (err) {
+        console.error(err);
+        grid.innerHTML = `<div class="col-12 text-center text-danger py-4">Error al cargar asistentes.</div>`;
+      }
+    }
+
+    function limpiarFiltros() {
+      document.getElementById("busquedaInput").value = "";
+      document.getElementById("especializacionSelect").value = "";
+      document.getElementById("minRatingSelect").value = "";
+      document.getElementById("disponibleCheck").checked = false;
+      buscarAsistentes();
+    }
+  </script>
+
+</body>
+</html>

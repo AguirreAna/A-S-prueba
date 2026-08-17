@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Consulta pública y orientación gratuita sobre cuidados sanitarios para adultos mayores.">
+  <title>Consulta Pública | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/main.css">
+</head>
+
+<body>
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+
+        <div class="card card-custom shadow-sm overflow-hidden">
+          <div class="card-header bg-success text-white py-3 px-4 d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+              <div class="bg-white text-success rounded-circle d-flex align-items-center justify-content-center" style="width: 45px; height: 45px; font-size: 1.3rem;">
+                <i class="bi bi-robot"></i>
+              </div>
+              <div>
+                <h5 class="mb-0 fw-bold">Orientación y Consulta Pública</h5>
+                <small class="opacity-75"><i class="bi bi-circle-fill text-warning me-1" style="font-size: 8px;"></i> Asistente de Orientación Inicial (24/7)</small>
+              </div>
+            </div>
+            <a href="/pages/registrar.html?rol=familiar" class="btn btn-outline-light btn-sm">Registrarse</a>
+          </div>
+
+          <div class="card-body p-0">
+            <div class="alert alert-warning m-3 py-2 px-3 small border-0 d-flex align-items-center gap-2">
+              <i class="bi bi-info-circle-fill fs-5"></i>
+              <div>Este canal es para <strong>consultas públicas y orientación</strong>. No compartas datos médicos sensibles ni contraseñas. Para coordinar servicios personalizados, inicia sesión.</div>
+            </div>
+
+            <!-- Contenedor de Mensajes -->
+            <div id="public-chat-messages" class="chat-messages p-4" style="height: 400px;">
+              <div class="chat-bubble chat-bubble-other">
+                👋 <strong>¡Hola! Bienvenido a Asistencia Sanitaria.</strong><br>
+                Soy tu asistente virtual de orientación. ¿En qué podemos ayudarte hoy?
+                <div class="mt-2 d-flex flex-wrap gap-1">
+                  <button class="btn btn-sm btn-outline-success bg-white py-1 px-2" onclick="enviarOpcion('¿Cómo funciona el servicio?')">¿Cómo funciona?</button>
+                  <button class="btn btn-sm btn-outline-success bg-white py-1 px-2" onclick="enviarOpcion('¿Qué especialidades ofrecen?')">Especialidades</button>
+                  <button class="btn btn-sm btn-outline-success bg-white py-1 px-2" onclick="enviarOpcion('¿Cómo contacto a un asistente?')">¿Cómo contacto un asistente?</button>
+                  <button class="btn btn-sm btn-outline-success bg-white py-1 px-2" onclick="enviarOpcion('¿Cuáles son los costos aproximados?')">Tarifas y costos</button>
+                </div>
+                <span class="chat-time">Justo ahora</span>
+              </div>
+            </div>
+
+            <!-- Formulario de Envío -->
+            <form id="public-chat-form" class="p-3 border-top bg-white d-flex gap-2 align-items-center">
+              <input type="text" id="public-chat-input" class="form-control" placeholder="Escribe tu consulta aquí..." required autocomplete="off">
+              <button type="submit" class="btn btn-success px-4">
+                <i class="bi bi-send-fill me-1"></i> Enviar
+              </button>
+            </form>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/navbar.js"></script>
+
+  <script>
+    const form = document.getElementById("public-chat-form");
+    const input = document.getElementById("public-chat-input");
+    const container = document.getElementById("public-chat-messages");
+
+    const baseConocimiento = {
+      "funciona": "Nuestra plataforma conecta directamente a familiares con asistentes sanitarios calificados. Puedes buscar perfiles verificados, ver sus valoraciones, conversar por chat y solicitar turnos de cuidado a domicilio.",
+      "especialidades": "Contamos con profesionales en Geriatría, Enfermería domiciliaria, Kinesiología motriz, acompañamiento en Alzheimer y cuidados paliativos.",
+      "contacto": "Para contactar a un asistente de forma privada, regístrate como 'Familiar', busca el perfil de tu preferencia en el directorio y presiona 'Iniciar Conversación'.",
+      "costos": "Cada asistente define su tarifa por hora (usualmente entre $15 y $25 USD/hora según especialidad). Puedes consultar el precio exacto en la tarjeta de cada profesional.",
+      "default": "Gracias por tu consulta. Un asesor de nuestro equipo revisará tu mensaje a la brevedad. Si precisas asistencia inmediata, regístrate o escríbenos por WhatsApp."
+    };
+
+    function agregarMensaje(texto, esUsuario = true) {
+      const bubble = document.createElement("div");
+      bubble.className = `chat-bubble ${esUsuario ? 'chat-bubble-me' : 'chat-bubble-other'}`;
+      bubble.innerHTML = texto;
+      
+      const time = document.createElement("span");
+      time.className = "chat-time";
+      const now = new Date();
+      time.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      bubble.appendChild(time);
+
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function responderBot(query) {
+      const q = query.toLowerCase();
+      let respuesta = baseConocimiento.default;
+
+      if (q.includes("funciona") || q.includes("servicio") || q.includes("plataforma")) {
+        respuesta = baseConocimiento.funciona;
+      } else if (q.includes("especialidad") || q.includes("enfermer") || q.includes("kinesio") || q.includes("alzheimer")) {
+        respuesta = baseConocimiento.especialidades;
+      } else if (q.includes("contacto") || q.includes("hablar") || q.includes("asistente") || q.includes("contratar")) {
+        respuesta = baseConocimiento.contacto;
+      } else if (q.includes("precio") || q.includes("costo") || q.includes("tarifa") || q.includes("cuanto")) {
+        respuesta = baseConocimiento.costos;
+      }
+
+      setTimeout(() => {
+        agregarMensaje(`🤖 ${respuesta}`, false);
+      }, 600);
+    }
+
+    function enviarOpcion(texto) {
+      agregarMensaje(texto, true);
+      responderBot(texto);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const texto = input.value.trim();
+      if (!texto) return;
+
+      agregarMensaje(texto, true);
+      input.value = "";
+      responderBot(texto);
+    });
+  </script>
+
+</body>
+</html>

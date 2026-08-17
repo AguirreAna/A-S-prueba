@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del Asistente | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+
+<body class="bg-light">
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-4">
+
+    <!-- Header de Bienvenida y Switch de Disponibilidad -->
+    <div class="row align-items-center mb-4">
+      <div class="col-md-7">
+        <h1 class="h3 fw-bold text-dark mb-1">¡Hola, <span id="user-name">Asistente</span>! 👋</h1>
+        <p class="text-muted mb-0">Gestiona tus turnos, solicitudes de familias y perfil profesional.</p>
+      </div>
+      <div class="col-md-5 text-md-end mt-3 mt-md-0">
+        <div class="card card-custom d-inline-flex p-2 px-3 border shadow-sm">
+          <div class="form-check form-switch d-flex align-items-center gap-2 mb-0">
+            <input class="form-check-input fs-5" type="checkbox" role="switch" id="switchDisponibilidad" onchange="toggleDisponibilidad()">
+            <label class="form-check-label fw-bold small text-dark" for="switchDisponibilidad" id="lblDisponibilidad">
+              <span class="status-indicator available"></span> Disponible para nuevos servicios
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tarjetas de Métricas -->
+    <div class="row g-3 mb-4">
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-custom p-3 border-start border-4 border-warning shadow-sm">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-medium">Solicitudes Pendientes</span>
+              <h3 class="fw-bold mb-0 text-dark" id="stat-pendientes">0</h3>
+            </div>
+            <div class="icon-circle-lg bg-warning-subtle text-warning"><i class="bi bi-clock-history"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-custom p-3 border-start border-4 border-primary shadow-sm">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-medium">Servicios Confirmados</span>
+              <h3 class="fw-bold mb-0 text-dark" id="stat-aceptados">0</h3>
+            </div>
+            <div class="icon-circle-lg bg-primary-subtle text-primary"><i class="bi bi-calendar2-check"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-custom p-3 border-start border-4 border-success shadow-sm">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-medium">Valoración Promedio</span>
+              <h3 class="fw-bold mb-0 text-dark" id="stat-rating">5.0 ⭐</h3>
+            </div>
+            <div class="icon-circle-lg bg-success-subtle text-success"><i class="bi bi-star-fill"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-6 col-lg-3">
+        <div class="card card-custom p-3 border-start border-4 border-info shadow-sm">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small fw-medium">Total Reseñas</span>
+              <h3 class="fw-bold mb-0 text-dark" id="stat-reviews-count">0</h3>
+            </div>
+            <div class="icon-circle-lg bg-info-subtle text-info"><i class="bi bi-chat-heart"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Solicitudes Recientes -->
+      <div class="col-lg-8">
+        <div class="card card-custom p-4 shadow-sm h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-calendar-event me-2 text-success"></i>Solicitudes y Servicios Recientes</h5>
+            <a href="/pages/asistente/servicios.html" class="btn btn-outline-success btn-sm">Ver todas</a>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Familiar</th>
+                  <th>Fecha y Hora</th>
+                  <th>Duración</th>
+                  <th>Estado</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-servicios-body">
+                <tr>
+                  <td colspan="5" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-success me-2" role="status"></div> Cargando solicitudes...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Accesos Rápidos & Opiniones -->
+      <div class="col-lg-4">
+        <!-- Accesos directos -->
+        <div class="card card-custom p-4 shadow-sm mb-4">
+          <h5 class="fw-bold mb-3">Accesos Directos</h5>
+          <div class="d-grid gap-2">
+            <a href="/pages/asistente/perfil.html" class="btn btn-outline-secondary text-start py-2">
+              <i class="bi bi-person-gear text-success me-2"></i> Editar Perfil Profesional
+            </a>
+            <a href="/pages/asistente/disponibilidad.html" class="btn btn-outline-secondary text-start py-2">
+              <i class="bi bi-calendar-week text-primary me-2"></i> Configurar Horarios y Días
+            </a>
+            <a href="/pages/asistente/mensajes.html" class="btn btn-outline-secondary text-start py-2">
+              <i class="bi bi-chat-dots text-info me-2"></i> Chat con Familias
+            </a>
+          </div>
+        </div>
+
+        <!-- Reseñas recientes -->
+        <div class="card card-custom p-4 shadow-sm">
+          <h5 class="fw-bold mb-3"><i class="bi bi-chat-heart text-danger me-2"></i>Últimas Valoraciones</h5>
+          <div id="resenas-container" class="d-flex flex-column gap-3">
+            <p class="text-muted small mb-0">Cargando opiniones...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal para confirmar cambio de estado -->
+  <div class="modal fade" id="modalAccionServicio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="modalAccionTitulo">Acción sobre Solicitud</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p id="modalAccionMensaje">¿Deseas confirmar esta acción?</p>
+          <div class="mb-3">
+            <label for="notasAsistenteInput" class="form-label small fw-medium">Nota o mensaje para la familia (opcional):</label>
+            <textarea id="notasAsistenteInput" class="form-control" rows="2" placeholder="Ej. Confirmado, llevaré el tensiómetro."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+          <button type="button" id="btnConfirmarAccion" class="btn btn-success">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/navbar.js"></script>
+
+  <script>
+    let modalInstance = null;
+    let servicioSeleccionadoId = null;
+    let nuevoEstadoSeleccionado = null;
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (!Auth.requireRole("asistente")) return;
+
+      modalInstance = new bootstrap.Modal(document.getElementById("modalAccionServicio"));
+      document.getElementById("btnConfirmarAccion").addEventListener("click", ejecutarCambioEstado);
+
+      const user = Auth.getUser();
+      document.getElementById("user-name").textContent = user.nombre;
+
+      await cargarDashboard();
+    });
+
+    async function cargarDashboard() {
+      try {
+        // 1. Cargar perfil y switch de disponibilidad
+        const resPerfil = await API.get("/api/asistentes/perfil/mi-perfil");
+        if (resPerfil.success && resPerfil.data) {
+          const ast = resPerfil.data;
+          const sw = document.getElementById("switchDisponibilidad");
+          const lbl = document.getElementById("lblDisponibilidad");
+          sw.checked = ast.disponible;
+          actualizarLabelDisponibilidad(ast.disponible);
+
+          document.getElementById("stat-rating").textContent = `${ast.valoracion_promedio || '5.0'} ⭐`;
+          document.getElementById("stat-reviews-count").textContent = ast.total_valoraciones || 0;
+        }
+
+        // 2. Cargar servicios
+        const resServicios = await API.get("/api/servicios");
+        if (resServicios.success) {
+          const servicios = resServicios.data;
+          const pendientes = servicios.filter(s => s.estado === "pendiente").length;
+          const aceptados = servicios.filter(s => s.estado === "aceptado" || s.estado === "en_curso").length;
+
+          document.getElementById("stat-pendientes").textContent = pendientes;
+          document.getElementById("stat-aceptados").textContent = aceptados;
+
+          renderTablaServicios(servicios.slice(0, 5));
+        }
+
+        // 3. Cargar valoraciones
+        if (user && resPerfil.data) {
+          const resVal = await API.get(`/api/valoraciones/asistente/${resPerfil.data.id}`);
+          if (resVal.success) {
+            renderValoraciones(resVal.data);
+          }
+        }
+      } catch (err) {
+        console.error("Error al cargar dashboard:", err);
+      }
+    }
+
+    function actualizarLabelDisponibilidad(disponible) {
+      const lbl = document.getElementById("lblDisponibilidad");
+      if (disponible) {
+        lbl.innerHTML = `<span class="status-indicator available"></span> Disponible para nuevos servicios`;
+      } else {
+        lbl.innerHTML = `<span class="status-indicator unavailable"></span> No disponible actualmente`;
+      }
+    }
+
+    async function toggleDisponibilidad() {
+      try {
+        const res = await API.patch("/api/asistentes/toggle-disponibilidad");
+        if (res.success) {
+          actualizarLabelDisponibilidad(res.disponible);
+          showToast(res.message, "success");
+        }
+      } catch (err) {
+        showToast("Error al actualizar disponibilidad", "error");
+      }
+    }
+
+    function renderTablaServicios(lista) {
+      const tbody = document.getElementById("tabla-servicios-body");
+      if (!lista || lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No tienes solicitudes pendientes ni servicios programados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(s => {
+        const famNombre = s.familiar?.usuario ? `${s.familiar.usuario.nombre} ${s.familiar.usuario.apellido}` : 'Familiar';
+        let botonesAccion = "";
+
+        if (s.estado === "pendiente") {
+          botonesAccion = `
+            <button class="btn btn-success btn-sm me-1" onclick="abrirModalAccion(${s.id}, 'aceptado', 'Aceptar Solicitud', '¿Deseas aceptar esta solicitud de servicio?')">Aceptar</button>
+            <button class="btn btn-outline-danger btn-sm" onclick="abrirModalAccion(${s.id}, 'rechazado', 'Rechazar Solicitud', '¿Deseas rechazar esta solicitud?')">Rechazar</button>
+          `;
+        } else if (s.estado === "aceptado") {
+          botonesAccion = `
+            <button class="btn btn-primary btn-sm me-1" onclick="abrirModalAccion(${s.id}, 'finalizado', 'Finalizar Servicio', '¿Marcar este servicio como completado?')">Finalizar</button>
+          `;
+        } else {
+          botonesAccion = `<span class="text-muted small">Sin acciones</span>`;
+        }
+
+        return `
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">${famNombre}</div>
+              <small class="text-muted">${s.descripcion ? s.descripcion.substring(0, 30) + '...' : ''}</small>
+            </td>
+            <td>
+              <div>${s.fecha}</div>
+              <small class="text-muted">${s.hora} hs</small>
+            </td>
+            <td>${s.duracion_horas || 2} hs ($${s.precio_total})</td>
+            <td><span class="badge badge-status ${s.estado}">${s.estado}</span></td>
+            <td class="text-end">${botonesAccion}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderValoraciones(lista) {
+      const container = document.getElementById("resenas-container");
+      if (!lista || lista.length === 0) {
+        container.innerHTML = `<p class="text-muted small mb-0">Aún no has recibido valoraciones.</p>`;
+        return;
+      }
+
+      container.innerHTML = lista.slice(0, 3).map(v => `
+        <div class="p-3 bg-light rounded-3 border">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-bold small text-dark">${v.familiar?.usuario?.nombre || 'Familiar'}</span>
+            <span class="star-rating-display">${'★'.repeat(v.puntuacion)}${'☆'.repeat(5 - v.puntuacion)}</span>
+          </div>
+          <p class="text-secondary small mb-0 font-italic">"${v.comentario || 'Sin comentario.'}"</p>
+        </div>
+      `).join("");
+    }
+
+    function abrirModalAccion(id, estado, titulo, mensaje) {
+      servicioSeleccionadoId = id;
+      nuevoEstadoSeleccionado = estado;
+      document.getElementById("modalAccionTitulo").textContent = titulo;
+      document.getElementById("modalAccionMensaje").textContent = mensaje;
+      document.getElementById("notasAsistenteInput").value = "";
+      modalInstance.show();
+    }
+
+    async function ejecutarCambioEstado() {
+      if (!servicioSeleccionadoId || !nuevoEstadoSeleccionado) return;
+
+      const notas = document.getElementById("notasAsistenteInput").value.trim();
+
+      try {
+        const res = await API.put(`/api/servicios/${servicioSeleccionadoId}/estado`, {
+          estado: nuevoEstadoSeleccionado,
+          notas_asistente: notas
+        });
+
+        if (res.success) {
+          modalInstance.hide();
+          showToast(`Servicio marcado como '${nuevoEstadoSeleccionado}'.`, "success");
+          cargarDashboard();
+        }
+      } catch (err) {
+        showToast(err.message || "Error al actualizar estado", "error");
+      }
+    }
+  </script>
+
+</body>
+</html>

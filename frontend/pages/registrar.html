@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Registro de usuarios: Asistentes Sanitarios y Familiares / Tutores.">
+  <title>Registro | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../css/main.css">
+  <style>
+    .role-selection-card {
+      cursor: pointer;
+      border: 2px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+    .role-selection-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-2px);
+    }
+    .role-selection-card.selected {
+      border-color: var(--primary-color);
+      background-color: var(--primary-light);
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-7 col-md-9">
+
+        <div class="card card-custom p-4 p-md-5 shadow-md">
+          <div class="text-center mb-4">
+            <h2 class="fw-bold h3 mb-1">Crea tu Cuenta</h2>
+            <p class="text-muted">Elige tu perfil y completa tus datos para comenzar</p>
+          </div>
+
+          <!-- Paso 1: Selector de Rol -->
+          <div class="mb-4">
+            <label class="form-label fw-bold text-dark d-block text-center mb-3">¿Cómo quieres registrarte?</label>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div id="role-card-asistente" class="card p-3 text-center role-selection-card" onclick="selectRole('asistente')">
+                  <i class="bi bi-person-badge fs-2 text-success mb-2"></i>
+                  <h5 class="fw-bold mb-1">Asistente Sanitario</h5>
+                  <p class="text-muted small mb-0">Ofrece servicios de cuidado, enfermería o kinesiología.</p>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div id="role-card-familiar" class="card p-3 text-center role-selection-card selected" onclick="selectRole('familiar')">
+                  <i class="bi bi-people fs-2 text-primary mb-2"></i>
+                  <h5 class="fw-bold mb-1">Familiar / Tutor</h5>
+                  <p class="text-muted small mb-0">Busca y coordina asistencia profesional para tu familiar.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="register-alert" class="alert alert-danger d-none" role="alert"></div>
+
+          <!-- Formulario Dinámico -->
+          <form id="registerForm">
+            <input type="hidden" id="rol" name="rol" value="familiar">
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="nombre" class="form-label fw-medium">Nombre <span class="text-danger">*</span></label>
+                <input type="text" id="nombre" class="form-control" placeholder="Ej. Juan" required autocomplete="given-name">
+              </div>
+              <div class="col-sm-6">
+                <label for="apellido" class="form-label fw-medium">Apellido <span class="text-danger">*</span></label>
+                <input type="text" id="apellido" class="form-control" placeholder="Ej. Pérez" required autocomplete="family-name">
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="email" class="form-label fw-medium">Correo Electrónico <span class="text-danger">*</span></label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-envelope text-muted"></i></span>
+                <input type="email" id="email" class="form-control" placeholder="nombre@correo.com" required autocomplete="email">
+              </div>
+            </div>
+
+            <!-- Campo Teléfono (Obligatorio para Asistente, Opcional para Familiar) -->
+            <div class="mb-3" id="campo-telefono-container">
+              <label for="telefono" class="form-label fw-medium">
+                Teléfono de Contacto <span id="telefono-required-mark" class="text-danger d-none">*</span>
+                <small id="telefono-helper" class="text-muted fw-normal">(opcional para familiares)</small>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-telephone text-muted"></i></span>
+                <input type="tel" id="telefono" class="form-control" placeholder="+54 3704 123456" autocomplete="tel">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div class="col-sm-6">
+                <label for="password" class="form-label fw-medium">Contraseña <span class="text-danger">*</span></label>
+                <input type="password" id="password" class="form-control" placeholder="Mínimo 6 caracteres" required autocomplete="new-password">
+              </div>
+              <div class="col-sm-6">
+                <label for="confirmPassword" class="form-label fw-medium">Confirmar Contraseña <span class="text-danger">*</span></label>
+                <input type="password" id="confirmPassword" class="form-control" placeholder="Repite tu contraseña" required autocomplete="new-password">
+              </div>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input" type="checkbox" id="terminos" required>
+              <label class="form-check-label small text-muted" for="terminos">
+                Acepto los términos del servicio y las políticas de privacidad sanitaria.
+              </label>
+            </div>
+
+            <button type="submit" id="btnRegisterSubmit" class="btn btn-success w-100 py-2 fw-medium shadow-sm">
+              <span id="btnRegText"><i class="bi bi-person-plus-fill me-1"></i> Completar Registro</span>
+              <span id="btnRegSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <hr class="my-4">
+
+          <div class="text-center">
+            <p class="text-muted small mb-0">¿Ya tienes una cuenta registrada? <a href="/pages/login.html" class="text-success fw-bold text-decoration-none">Inicia sesión aquí</a></p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../js/api.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/navbar.js"></script>
+
+  <script>
+    let currentRole = "familiar";
+
+    function selectRole(role) {
+      currentRole = role;
+      document.getElementById("rol").value = role;
+
+      const cardAsistente = document.getElementById("role-card-asistente");
+      const cardFamiliar = document.getElementById("role-card-familiar");
+      const telRequiredMark = document.getElementById("telefono-required-mark");
+      const telHelper = document.getElementById("telefono-helper");
+      const telInput = document.getElementById("telefono");
+
+      if (role === "asistente") {
+        cardAsistente.classList.add("selected");
+        cardFamiliar.classList.remove("selected");
+        telRequiredMark.classList.remove("d-none");
+        telHelper.textContent = "(requerido para coordinación profesional)";
+        telInput.required = true;
+      } else {
+        cardFamiliar.classList.add("selected");
+        cardAsistente.classList.remove("selected");
+        telRequiredMark.classList.add("d-none");
+        telHelper.textContent = "(opcional para familiares)";
+        telInput.required = false;
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      Auth.redirectIfAuthenticated();
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const rolParam = urlParams.get("rol") || urlParams.get("tipo");
+      if (rolParam === "asistente") {
+        selectRole("asistente");
+      } else {
+        selectRole("familiar");
+      }
+
+      const form = document.getElementById("registerForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const alertBox = document.getElementById("register-alert");
+        const btnSubmit = document.getElementById("btnRegisterSubmit");
+        const btnText = document.getElementById("btnRegText");
+        const btnSpinner = document.getElementById("btnRegSpinner");
+
+        alertBox.classList.add("d-none");
+        alertBox.textContent = "";
+
+        const nombre = document.getElementById("nombre").value.trim();
+        const apellido = document.getElementById("apellido").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const telefono = document.getElementById("telefono").value.trim();
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+          alertBox.textContent = "Las contraseñas ingresadas no coinciden.";
+          alertBox.classList.remove("d-none");
+          return;
+        }
+
+        if (password.length < 6) {
+          alertBox.textContent = "La contraseña debe tener al menos 6 caracteres.";
+          alertBox.classList.remove("d-none");
+          return;
+        }
+
+        if (currentRole === "asistente" && !telefono) {
+          alertBox.textContent = "El teléfono es obligatorio para los asistentes sanitarios.";
+          alertBox.classList.remove("d-none");
+          return;
+        }
+
+        btnSubmit.disabled = true;
+        btnText.classList.add("d-none");
+        btnSpinner.classList.remove("d-none");
+
+        try {
+          const res = await API.post("/api/auth/register", {
+            nombre,
+            apellido,
+            email,
+            telefono,
+            password,
+            confirmPassword,
+            rol: currentRole
+          });
+
+          if (res.success && res.token && res.user) {
+            Auth.setSession(res.token, res.user);
+            showToast("¡Cuenta creada con éxito! Redirigiendo a tu panel...", "success");
+
+            setTimeout(() => {
+              if (currentRole === "asistente") {
+                window.location.href = "/pages/asistente/dashboard.html";
+              } else {
+                window.location.href = "/pages/familiar/dashboard.html";
+              }
+            }, 800);
+          } else {
+            alertBox.textContent = res.message || res.msg || "Error al crear la cuenta.";
+            alertBox.classList.remove("d-none");
+          }
+        } catch (error) {
+          alertBox.textContent = error.data?.message || error.message || "Error al registrar usuario.";
+          alertBox.classList.remove("d-none");
+        } finally {
+          btnSubmit.disabled = false;
+          btnText.classList.remove("d-none");
+          btnSpinner.classList.add("d-none");
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

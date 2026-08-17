@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Perfil Profesional | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+
+<body class="bg-light">
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+
+        <div class="card card-custom p-4 p-md-5 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <div>
+              <h2 class="h3 fw-bold mb-1"><i class="bi bi-person-badge text-success me-2"></i>Mi Perfil Profesional</h2>
+              <p class="text-muted mb-0">Mantén tus datos y certificaciones actualizadas para recibir solicitudes.</p>
+            </div>
+            <a href="/pages/asistente/dashboard.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Volver</a>
+          </div>
+
+          <form id="perfilForm" enctype="multipart/form-data">
+
+            <!-- Sección de Fotografía y Datos Básicos -->
+            <div class="row align-items-center g-4 mb-4">
+              <div class="col-sm-auto text-center">
+                <img id="avatar-preview" src="/assets/default-avatar.svg" alt="Avatar" class="avatar-img avatar-xl mb-2 shadow-sm">
+                <div>
+                  <label for="fotoInput" class="btn btn-outline-success btn-sm"><i class="bi bi-camera me-1"></i> Cambiar Foto</label>
+                  <input type="file" id="fotoInput" name="foto" class="d-none" accept="image/*" onchange="previewImage(this)">
+                </div>
+              </div>
+              <div class="col-sm">
+                <div class="row g-3">
+                  <div class="col-sm-6">
+                    <label for="nombre" class="form-label fw-medium">Nombre</label>
+                    <input type="text" id="nombre" class="form-control" required>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="apellido" class="form-label fw-medium">Apellido</label>
+                    <input type="text" id="apellido" class="form-control" required>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="email" class="form-label fw-medium">Correo Electrónico</label>
+                    <input type="email" id="email" class="form-control bg-light" readonly disabled>
+                  </div>
+                  <div class="col-sm-6">
+                    <label for="telefono" class="form-label fw-medium">Teléfono / WhatsApp <span class="text-danger">*</span></label>
+                    <input type="tel" id="telefono" class="form-control" required>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Información Profesional -->
+            <h5 class="fw-bold text-dark mt-4 mb-3 border-bottom pb-2">Información Profesional y Servicios</h5>
+
+            <div class="mb-3">
+              <label for="descripcion" class="form-label fw-medium">Título o Especialidad Principal (Encabezado)</label>
+              <input type="text" id="descripcion" class="form-control" placeholder="Ej. Lic. en Enfermería Gerontológica / Acompañante Terapéutico" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="biografia" class="form-label fw-medium">Biografía y Presentación</label>
+              <textarea id="biografia" class="form-control" rows="3" placeholder="Cuéntale a las familias sobre tu vocación, enfoque y forma de trabajo..."></textarea>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-4">
+                <label for="anios_experiencia" class="form-label fw-medium">Años de Experiencia</label>
+                <input type="number" id="anios_experiencia" class="form-control" min="0" max="60" value="0">
+              </div>
+              <div class="col-sm-4">
+                <label for="tarifa_hora" class="form-label fw-medium">Tarifa por Hora ($)</label>
+                <input type="number" id="tarifa_hora" class="form-control" min="0" step="0.5" value="15">
+              </div>
+              <div class="col-sm-4">
+                <label for="cvInput" class="form-label fw-medium">Currículum Vitae (PDF)</label>
+                <input type="file" id="cvInput" name="cv" class="form-control" accept=".pdf,.doc,.docx">
+                <div id="cv-link-container" class="mt-1 small"></div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="experiencia" class="form-label fw-medium">Detalle de Experiencia y Lugares de Trabajo</label>
+              <textarea id="experiencia" class="form-control" rows="2" placeholder="Ej. Hospital Central (3 años), Cuidado particular de adultos mayores con movilidad reducida (4 años)..."></textarea>
+            </div>
+
+            <div class="mb-4">
+              <label for="servicios_ofrecidos" class="form-label fw-medium">Servicios que Ofreces</label>
+              <textarea id="servicios_ofrecidos" class="form-control" rows="2" placeholder="Ej. Control de signos vitales, higiene y confort, administración de medicación, paseos, ejercicios de memoria..."></textarea>
+            </div>
+
+            <!-- Especializaciones -->
+            <h5 class="fw-bold text-dark mt-4 mb-3 border-bottom pb-2">Especializaciones Sanitarias</h5>
+            <p class="text-muted small">Selecciona las áreas en las que posees formación y experiencia:</p>
+
+            <div id="especializaciones-checkboxes" class="row g-2 mb-4">
+              <div class="col-12 text-muted small">Cargando especializaciones...</div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-3 pt-3 border-top">
+              <a href="/pages/asistente/dashboard.html" class="btn btn-light px-4">Cancelar</a>
+              <button type="submit" id="btnGuardarPerfil" class="btn btn-success px-5 shadow-sm">
+                <span id="btnGuardarText"><i class="bi bi-check-circle me-1"></i> Guardar Cambios</span>
+                <span id="btnGuardarSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
+              </button>
+            </div>
+
+          </form>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/navbar.js"></script>
+
+  <script>
+    let asistenteId = null;
+
+    function previewImage(input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          document.getElementById("avatar-preview").src = e.target.result;
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      if (!Auth.requireRole("asistente")) return;
+
+      await cargarEspecializaciones();
+      await cargarDatosPerfil();
+
+      document.getElementById("perfilForm").addEventListener("submit", guardarPerfil);
+    });
+
+    async function cargarEspecializaciones() {
+      try {
+        const res = await API.get("/api/especializaciones");
+        const container = document.getElementById("especializaciones-checkboxes");
+        if (res.success && res.data) {
+          container.innerHTML = res.data.map(esp => `
+            <div class="col-md-6">
+              <div class="form-check p-2 border rounded bg-white">
+                <input class="form-check-input ms-1 me-2 esp-check" type="checkbox" value="${esp.id}" id="esp_${esp.id}">
+                <label class="form-check-label fw-medium small" for="esp_${esp.id}">
+                  <i class="bi ${esp.icono || 'bi-heart-pulse'} text-success me-1"></i> ${esp.nombre}
+                </label>
+              </div>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        console.error("Error al cargar especializaciones:", err);
+      }
+    }
+
+    async function cargarDatosPerfil() {
+      try {
+        const res = await API.get("/api/asistentes/perfil/mi-perfil");
+        if (res.success && res.data) {
+          const ast = res.data;
+          asistenteId = ast.id;
+
+          document.getElementById("nombre").value = ast.usuario?.nombre || "";
+          document.getElementById("apellido").value = ast.usuario?.apellido || "";
+          document.getElementById("email").value = ast.usuario?.email || "";
+          document.getElementById("telefono").value = ast.telefono || "";
+          document.getElementById("descripcion").value = ast.descripcion || "";
+          document.getElementById("biografia").value = ast.biografia || "";
+          document.getElementById("anios_experiencia").value = ast.anios_experiencia || 0;
+          document.getElementById("tarifa_hora").value = ast.tarifa_hora || 15;
+          document.getElementById("experiencia").value = ast.experiencia || "";
+          document.getElementById("servicios_ofrecidos").value = ast.servicios_ofrecidos || "";
+
+          if (ast.foto) {
+            document.getElementById("avatar-preview").src = ast.foto;
+          }
+
+          if (ast.cv) {
+            document.getElementById("cv-link-container").innerHTML = `
+              <a href="${ast.cv}" target="_blank" class="text-success text-decoration-none">
+                <i class="bi bi-file-earmark-pdf me-1"></i> Ver CV cargado actualmente
+              </a>
+            `;
+          }
+
+          // Marcar especializaciones activas
+          const espIds = (ast.especializaciones || []).map(e => e.id);
+          espIds.forEach(id => {
+            const chk = document.getElementById(`esp_${id}`);
+            if (chk) chk.checked = true;
+          });
+        }
+      } catch (err) {
+        console.error("Error al cargar perfil:", err);
+        showToast("Error al cargar datos del perfil", "error");
+      }
+    }
+
+    async function guardarPerfil(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById("btnGuardarPerfil");
+      const btnText = document.getElementById("btnGuardarText");
+      const btnSpinner = document.getElementById("btnGuardarSpinner");
+
+      btn.disabled = true;
+      btnText.classList.add("d-none");
+      btnSpinner.classList.remove("d-none");
+
+      try {
+        const formData = new FormData();
+        formData.append("nombre", document.getElementById("nombre").value.trim());
+        formData.append("apellido", document.getElementById("apellido").value.trim());
+        formData.append("telefono", document.getElementById("telefono").value.trim());
+        formData.append("descripcion", document.getElementById("descripcion").value.trim());
+        formData.append("biografia", document.getElementById("biografia").value.trim());
+        formData.append("anios_experiencia", document.getElementById("anios_experiencia").value);
+        formData.append("tarifa_hora", document.getElementById("tarifa_hora").value);
+        formData.append("experiencia", document.getElementById("experiencia").value.trim());
+        formData.append("servicios_ofrecidos", document.getElementById("servicios_ofrecidos").value.trim());
+
+        // Archivos
+        const fotoInput = document.getElementById("fotoInput");
+        if (fotoInput.files && fotoInput.files[0]) {
+          formData.append("foto", fotoInput.files[0]);
+        }
+
+        const cvInput = document.getElementById("cvInput");
+        if (cvInput.files && cvInput.files[0]) {
+          formData.append("cv", cvInput.files[0]);
+        }
+
+        // Especializaciones seleccionadas
+        const selectedEsps = [];
+        document.querySelectorAll(".esp-check:checked").forEach(chk => {
+          selectedEsps.push(chk.value);
+        });
+        formData.append("especializaciones", selectedEsps.join(","));
+
+        const res = await API.request("/api/asistentes/perfil", {
+          method: "PUT",
+          body: formData
+        });
+
+        if (res.success) {
+          showToast("¡Perfil profesional actualizado exitosamente!", "success");
+          
+          // Actualizar datos en sesión local
+          const user = Auth.getUser();
+          user.nombre = document.getElementById("nombre").value.trim();
+          user.apellido = document.getElementById("apellido").value.trim();
+          Auth.setSession(Auth.getToken(), user);
+
+          setTimeout(() => {
+            window.location.href = "/pages/asistente/dashboard.html";
+          }, 1000);
+        }
+      } catch (err) {
+        showToast(err.message || "Error al guardar el perfil", "error");
+      } finally {
+        btn.disabled = false;
+        btnText.classList.remove("d-none");
+        btnSpinner.classList.add("d-none");
+      }
+    }
+  </script>
+
+</body>
+</html>

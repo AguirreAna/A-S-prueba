@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil del Asistente | Asistencia Sanitaria</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="../../css/main.css">
+</head>
+
+<body class="bg-light">
+
+  <div id="main-navbar-container"></div>
+
+  <main class="container my-4">
+
+    <div class="mb-3">
+      <a href="/pages/familiar/asistentes.html" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Volver al Directorio</a>
+    </div>
+
+    <div id="perfil-cargando" class="text-center py-5">
+      <div class="spinner-border text-success" role="status"></div>
+      <p class="text-muted mt-2">Cargando perfil del profesional...</p>
+    </div>
+
+    <div id="perfil-contenido" class="row g-4 d-none">
+      <!-- Columna Principal -->
+      <div class="col-lg-8">
+        
+        <!-- Tarjeta Principal de Cabecera -->
+        <div class="card card-custom p-4 p-md-5 shadow-sm mb-4">
+          <div class="d-flex flex-column flex-sm-row align-items-center gap-4 text-center text-sm-start mb-4">
+            <img id="ast-foto" src="/assets/default-avatar.svg" alt="Foto" class="avatar-img avatar-xl shadow-sm">
+            <div>
+              <div class="d-flex flex-wrap align-items-center gap-2 justify-content-center justify-content-sm-start mb-1">
+                <h2 class="h3 fw-bold text-dark mb-0" id="ast-nombre">Nombre del Asistente</h2>
+                <span id="ast-disponible-badge" class="badge bg-success-subtle text-success border border-success-subtle">Disponible</span>
+              </div>
+              <p class="text-muted mb-2" id="ast-descripcion">Título profesional o especialidad</p>
+              <div class="d-flex flex-wrap align-items-center gap-3 justify-content-center justify-content-sm-start">
+                <span class="badge bg-warning text-dark py-2 px-3 fw-bold fs-6">
+                  <i class="bi bi-star-fill text-dark me-1"></i> <span id="ast-rating">5.0</span> (<span id="ast-total-resenas">0</span> reseñas)
+                </span>
+                <span class="text-secondary small"><i class="bi bi-briefcase me-1"></i> <span id="ast-anios-exp">0</span> años de experiencia</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Especialidades -->
+          <div class="mb-4">
+            <h5 class="fw-bold mb-2">Especialidades</h5>
+            <div id="ast-especialidades-container" class="d-flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Biografía -->
+          <div class="mb-4">
+            <h5 class="fw-bold mb-2">Biografía y Presentación</h5>
+            <p class="text-secondary mb-0" id="ast-biografia">Sin información provista.</p>
+          </div>
+
+          <!-- Servicios ofrecidos -->
+          <div class="mb-4">
+            <h5 class="fw-bold mb-2">Servicios que presta</h5>
+            <p class="text-secondary mb-0" id="ast-servicios">Sin información provista.</p>
+          </div>
+
+          <!-- Experiencia -->
+          <div class="mb-4">
+            <h5 class="fw-bold mb-2">Trayectoria y Experiencia</h5>
+            <p class="text-secondary mb-0" id="ast-experiencia">Sin información provista.</p>
+          </div>
+
+          <!-- CV Link -->
+          <div id="ast-cv-container" class="mb-2 d-none">
+            <a id="ast-cv-link" href="#" target="_blank" class="btn btn-outline-secondary btn-sm">
+              <i class="bi bi-file-earmark-pdf text-danger me-1"></i> Ver Currículum Vitae (PDF)
+            </a>
+          </div>
+        </div>
+
+        <!-- Horarios y Disponibilidad Semanal -->
+        <div class="card card-custom p-4 shadow-sm mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-calendar3 text-success me-2"></i>Horarios Habituales de Atención</h5>
+          <div id="ast-horarios-container" class="table-responsive">
+            <table class="table table-sm table-bordered align-middle mb-0 bg-white">
+              <thead class="table-light">
+                <tr>
+                  <th>Día de la Semana</th>
+                  <th>Franja Horaria</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-horarios-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Opiniones y Valoraciones -->
+        <div class="card card-custom p-4 shadow-sm">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-chat-heart text-danger me-2"></i>Opiniones de Familias</h5>
+            <span class="text-muted small"><span id="ast-reviews-count-header">0</span> valoraciones registradas</span>
+          </div>
+
+          <div id="ast-resenas-lista" class="d-flex flex-column gap-3"></div>
+        </div>
+
+      </div>
+
+      <!-- Columna Lateral: Tarjeta de Contratación y Contacto -->
+      <div class="col-lg-4">
+        <div class="card card-custom p-4 shadow-sm sticky-top" style="top: 90px;">
+          <div class="text-center pb-3 border-bottom mb-3">
+            <small class="text-muted d-block">Tarifa por hora</small>
+            <span class="display-6 fw-bold text-success" id="ast-tarifa">$15</span>
+            <small class="text-muted">/ hora</small>
+          </div>
+
+          <div class="d-grid gap-3">
+            <button class="btn btn-success btn-lg shadow-sm" onclick="abrirModalSolicitud()">
+              <i class="bi bi-calendar-plus me-1"></i> Solicitar Asistencia
+            </button>
+            <button class="btn btn-outline-primary" onclick="iniciarChat()">
+              <i class="bi bi-chat-dots-fill me-1"></i> Enviar Mensaje
+            </button>
+          </div>
+
+          <div class="mt-4 pt-3 border-top small text-muted">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <i class="bi bi-shield-check text-success fs-5"></i>
+              <span>Perfil y credenciales verificadas</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-clock-history text-primary fs-5"></i>
+              <span>Confirmación rápida de turnos</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Modal para Solicitar Asistencia -->
+  <div class="modal fade" id="modalSolicitarServicio" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title fw-bold"><i class="bi bi-calendar-plus me-2"></i>Solicitar Asistencia Sanitaria</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="formSolicitarServicio">
+          <div class="modal-body p-4">
+            <div class="alert alert-light border small mb-3">
+              Estás solicitando servicio con <strong id="modal-ast-nombre">el asistente</strong>. Podrás coordinar detalles por chat en cualquier momento.
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="solicitudFecha" class="form-label small fw-medium">Fecha del Servicio <span class="text-danger">*</span></label>
+                <input type="date" id="solicitudFecha" class="form-control" required>
+              </div>
+              <div class="col-sm-6">
+                <label for="solicitudHora" class="form-label small fw-medium">Hora de Inicio <span class="text-danger">*</span></label>
+                <input type="time" id="solicitudHora" class="form-control" value="09:00" required>
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label for="solicitudDuracion" class="form-label small fw-medium">Duración Estimada</label>
+                <select id="solicitudDuracion" class="form-select" onchange="recalcularPrecioEstimado()">
+                  <option value="2">2 horas</option>
+                  <option value="3">3 horas</option>
+                  <option value="4" selected>4 horas (Medio turno)</option>
+                  <option value="6">6 horas</option>
+                  <option value="8">8 horas (Turno completo)</option>
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label small fw-medium">Total Estimado</label>
+                <div class="form-control bg-light fw-bold text-success" id="solicitudPrecioEstimado">$60.00</div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="solicitudDireccion" class="form-label small fw-medium">Dirección del Paciente <span class="text-danger">*</span></label>
+              <input type="text" id="solicitudDireccion" class="form-control" placeholder="Ej. Av. 25 de Mayo 1240" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="solicitudDescripcion" class="form-label small fw-medium">Descripción de Tareas y Cuidados Necesarios <span class="text-danger">*</span></label>
+              <textarea id="solicitudDescripcion" class="form-control" rows="3" placeholder="Indica patologías previas, medicación a suministrar, requerimientos de movilidad o higiene..." required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="btnEnviarSolicitud" class="btn btn-success px-4">
+              <i class="bi bi-send-fill me-1"></i> Enviar Solicitud
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="../../js/api.js"></script>
+  <script src="../../js/auth.js"></script>
+  <script src="../../js/navbar.js"></script>
+
+  <script>
+    let asistenteData = null;
+    let modalSolicitudInstance = null;
+    const diasNombres = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      modalSolicitudInstance = new bootstrap.Modal(document.getElementById("modalSolicitarServicio"));
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const id = urlParams.get("id");
+      if (!id) {
+        window.location.href = "/pages/familiar/asistentes.html";
+        return;
+      }
+
+      // Establecer fecha mínima en hoy para el selector
+      document.getElementById("solicitudFecha").min = new Date().toISOString().split("T")[0];
+
+      await cargarPerfilAsistente(id);
+
+      document.getElementById("formSolicitarServicio").addEventListener("submit", enviarSolicitudServicio);
+    });
+
+    async function cargarPerfilAsistente(id) {
+      try {
+        const res = await API.get(`/api/asistentes/${id}`);
+        if (res.success && res.data) {
+          asistenteData = res.data;
+          renderPerfil();
+        } else {
+          document.getElementById("perfil-cargando").innerHTML = `<div class="text-danger">Asistente no encontrado.</div>`;
+        }
+      } catch (err) {
+        console.error(err);
+        document.getElementById("perfil-cargando").innerHTML = `<div class="text-danger">Error al cargar información del asistente.</div>`;
+      }
+    }
+
+    function renderPerfil() {
+      const ast = asistenteData;
+      const nombreCompleto = ast.usuario ? `${ast.usuario.nombre} ${ast.usuario.apellido}` : 'Asistente Sanitario';
+
+      document.getElementById("ast-foto").src = ast.foto || '/assets/default-avatar.svg';
+      document.getElementById("ast-nombre").textContent = nombreCompleto;
+      document.getElementById("ast-descripcion").textContent = ast.descripcion || 'Asistente Sanitario Profesional';
+      document.getElementById("ast-rating").textContent = ast.valoracion_promedio || '5.0';
+      document.getElementById("ast-total-resenas").textContent = ast.total_valoraciones || 0;
+      document.getElementById("ast-reviews-count-header").textContent = ast.total_valoraciones || 0;
+      document.getElementById("ast-anios-exp").textContent = ast.anios_experiencia || 0;
+      document.getElementById("ast-tarifa").textContent = `$${ast.tarifa_hora || 15}`;
+      document.getElementById("modal-ast-nombre").textContent = nombreCompleto;
+
+      // Disponibilidad badge
+      const badgeDisp = document.getElementById("ast-disponible-badge");
+      if (ast.disponible) {
+        badgeDisp.className = "badge bg-success-subtle text-success border border-success-subtle";
+        badgeDisp.textContent = "Disponible";
+      } else {
+        badgeDisp.className = "badge bg-secondary-subtle text-secondary border border-secondary-subtle";
+        badgeDisp.textContent = "No disponible actualmente";
+      }
+
+      // Especialidades
+      const espCont = document.getElementById("ast-especialidades-container");
+      if (ast.especializaciones && ast.especializaciones.length > 0) {
+        espCont.innerHTML = ast.especializaciones.map(e => `
+          <span class="badge bg-light text-dark border px-3 py-2 fs-6">
+            <i class="bi ${e.icono || 'bi-heart-pulse'} text-success me-1"></i> ${e.nombre}
+          </span>
+        `).join("");
+      } else {
+        espCont.innerHTML = `<span class="text-muted small">No ha seleccionado especialidades.</span>`;
+      }
+
+      // Textos
+      document.getElementById("ast-biografia").textContent = ast.biografia || 'Sin información de biografía.';
+      document.getElementById("ast-servicios").textContent = ast.servicios_ofrecidos || 'Atención integral adaptada a la familia.';
+      document.getElementById("ast-experiencia").textContent = ast.experiencia || 'Experiencia en cuidados domiciliarios y atención personalizada.';
+
+      // CV
+      if (ast.cv) {
+        const cvCont = document.getElementById("ast-cv-container");
+        document.getElementById("ast-cv-link").href = ast.cv;
+        cvCont.classList.remove("d-none");
+      }
+
+      // Horarios
+      const tablaHorarios = document.getElementById("tabla-horarios-body");
+      if (ast.disponibilidades && ast.disponibilidades.length > 0) {
+        tablaHorarios.innerHTML = ast.disponibilidades.map(h => `
+          <tr>
+            <td class="fw-bold">${diasNombres[h.dia_semana] || 'Día'}</td>
+            <td><i class="bi bi-clock me-1 text-success"></i> ${h.hora_inicio} a ${h.hora_fin} hs</td>
+          </tr>
+        `).join("");
+      } else {
+        tablaHorarios.innerHTML = `<tr><td colspan="2" class="text-muted small text-center py-2">Consultar disponibilidad por mensaje directo.</td></tr>`;
+      }
+
+      // Reseñas
+      const resenasCont = document.getElementById("ast-resenas-lista");
+      if (ast.valoraciones && ast.valoraciones.length > 0) {
+        resenasCont.innerHTML = ast.valoraciones.map(v => `
+          <div class="p-3 bg-light rounded-3 border">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="fw-bold text-dark">${v.familiar?.usuario ? `${v.familiar.usuario.nombre} ${v.familiar.usuario.apellido}` : 'Familiar'}</span>
+              <span class="star-rating-display">${'★'.repeat(v.puntuacion)}${'☆'.repeat(5 - v.puntuacion)}</span>
+            </div>
+            <p class="text-secondary small mb-1">"${v.comentario || 'Servicio prestado con excelencia.'}"</p>
+            <small class="text-muted" style="font-size: 11px;">${new Date(v.createdAt).toLocaleDateString()}</small>
+          </div>
+        `).join("");
+      } else {
+        resenasCont.innerHTML = `<p class="text-muted small mb-0">Este profesional aún no tiene valoraciones públicas.</p>`;
+      }
+
+      recalcularPrecioEstimado();
+
+      document.getElementById("perfil-cargando").classList.add("d-none");
+      document.getElementById("perfil-contenido").classList.remove("d-none");
+    }
+
+    function recalcularPrecioEstimado() {
+      if (!asistenteData) return;
+      const tarifa = parseFloat(asistenteData.tarifa_hora) || 15;
+      const duracion = parseInt(document.getElementById("solicitudDuracion").value, 10) || 4;
+      const total = tarifa * duracion;
+      document.getElementById("solicitudPrecioEstimado").textContent = `$${total.toFixed(2)}`;
+    }
+
+    function abrirModalSolicitud() {
+      if (!Auth.isLoggedIn()) {
+        window.location.href = `/pages/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        return;
+      }
+      modalSolicitudInstance.show();
+    }
+
+    async function enviarSolicitudServicio(e) {
+      e.preventDefault();
+
+      const btn = document.getElementById("btnEnviarSolicitud");
+      btn.disabled = true;
+
+      const fecha = document.getElementById("solicitudFecha").value;
+      const hora = document.getElementById("solicitudHora").value;
+      const duracion_horas = document.getElementById("solicitudDuracion").value;
+      const direccion = document.getElementById("solicitudDireccion").value.trim();
+      const descripcion = document.getElementById("solicitudDescripcion").value.trim();
+
+      try {
+        const res = await API.post("/api/servicios", {
+          asistente_id: asistenteData.id,
+          fecha,
+          hora,
+          duracion_horas,
+          direccion,
+          descripcion
+        });
+
+        if (res.success) {
+          modalSolicitudInstance.hide();
+          showToast("¡Solicitud enviada con éxito al asistente!", "success");
+          setTimeout(() => {
+            window.location.href = "/pages/familiar/servicios.html";
+          }, 1000);
+        }
+      } catch (err) {
+        showToast(err.message || "Error al enviar solicitud", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function iniciarChat() {
+      if (!Auth.isLoggedIn()) {
+        window.location.href = `/pages/login.html?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+        return;
+      }
+
+      try {
+        const res = await API.post("/api/chat/conversaciones", {
+          asistenteId: asistenteData.id
+        });
+
+        if (res.success && res.data) {
+          window.location.href = `/pages/familiar/mensajes.html?conv=${res.data.id}`;
+        }
+      } catch (err) {
+        window.location.href = `/pages/familiar/mensajes.html`;
+      }
+    }
+  </script>
+
+</body>
+</html>
