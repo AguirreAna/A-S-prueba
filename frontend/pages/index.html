@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Asistencia sanitaria para adultos mayores: cuidados a domicilio, orientación y recursos para tu familia.">
+    <title>Asistencia Sanitaria para Adultos Mayores</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/inicio.css">
+
+</head>
+
+<body>
+
+    <header class="border-bottom bg-white sticky-top">
+        <div class="container d-flex flex-wrap align-items-center justify-content-between py-3">
+            <a href="index.html" class="text-decoration-none">
+                <span class="navbar-brand-title fw-bold text-success d-block">Asistencia Sanitaria</span>
+                <span class="navbar-brand-sub text-secondary">para adultos mayores</span>
+            </a>
+
+            <div class="d-flex align-items-center gap-3">
+                <a href="#" class="text-dark fs-5"><i class="bi bi-instagram"></i></a>
+                <a href="#" class="text-dark fs-5"><i class="bi bi-facebook"></i></a>
+                <a href="#" class="text-dark fs-5"><i class="bi bi-whatsapp"></i></a>
+
+                <div class="dropdown">
+                    <button class="btn btn-success dropdown-toggle" type="button" id="registrarDropdown"
+                        data-bs-toggle="dropdown" aria-expanded="false">
+                        <a href="registrar.html" class="btn btn-success">Registrar</a>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="registrarDropdown">
+                        <li><a class="dropdown-item" href="registrar.html?tipo=asistente">Soy asistente sanitario</a>
+                        </li>
+                        <li><a class="dropdown-item" href="registrar.html?tipo=familiar">Soy familiar</a></li>
+                    </ul>
+                </div>
+
+                <a href="login.html" class="btn btn-outline-success">Iniciar sesión</a>
+            </div>
+        </div>
+
+        <nav class="bg-light">
+            <ul class="nav container py-2">
+                <li class="nav-item"><a class="nav-link text-dark fw-medium" href="index.html">Inicio</a></li>
+                <li class="nav-item"><a class="nav-link text-dark fw-medium" href="informacion.html">Información</a>
+                </li>
+                <li class="nav-item"><a class="nav-link text-dark fw-medium" href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+    </header>
+
+    <main class="container my-5">
+
+        <section class="hero mb-5">
+            <h1 class="mb-3 display-5">Encontra el asistente ideal para tu familiar</h1>
+            <p class="lead mb-4">Te ayudamos a encontrar y organizar los cuidados de salud que tu familia con asistente
+                sanitarios listos para ayudarte</p>
+            <a href="registrar.html" class="btn btn-success btn-lg">Comenzar ahora</a>
+        </section>
+
+        <section class="mb-5 text-center">
+            <h2 class="mb-3">Toda la información que necesitas, en un solo lugar</h2>
+            <p class="text-muted mx-auto" style="max-width: 700px;">
+                Encuentra la mejor asistencia sanitaria para tu familia.
+            </p>
+        </section>
+
+        <section class="row g-4 mb-5">
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div class="icon-circle mx-auto mb-3"><i class="bi bi-house-heart"></i></div>
+                    <h3 class="h5">Cuidados a domicilio</h3>
+                    <p class="text-muted">Atención profesional adaptada a tu familiar.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div class="icon-circle mx-auto mb-3"><i class="bi bi-people"></i></div>
+                    <h3 class="h5">Orientación personalizada</h3>
+                    <p class="text-muted">Acompañamiento para elegir la mejor asistencia.</p>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card p-4 text-center">
+                    <div class="icon-circle mx-auto mb-3"><i class="bi bi-shield-check"></i></div>
+                    <h3 class="h5">Recursos verificados</h3>
+                    <p class="text-muted">Información confiable sobre asistentes sanitarios.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-light py-4 mt-5">
+        <div class="container d-flex justify-content-between align-items-center">
+            <p class="mb-0 text-muted">&copy; 2026 Asistencia Sanitaria.</p>
+            <div class="d-flex gap-3">
+                <a href="#"><i class="bi bi-instagram fs-5"></i></a>
+                <a href="#"><i class="bi bi-facebook fs-5"></i></a>
+                <a href="#"><i class="bi bi-whatsapp fs-5"></i></a>
+            </div>
+        </div>
+    </footer>
+    <!-- script -->
+  <script src="js/login.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></scrip>
+
+</body>
+</html>

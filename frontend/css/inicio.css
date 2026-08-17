@@ -1,0 +1,70 @@
+body {
+    animation: cambioFondo 20s infinite;
+    background-size: cover;
+    background-position: center;
+    font-family: 'Poppins', sans-serif;
+    color: #070707; 
+    background-color: #f8fbfa
+}
+header {
+    background-color: #2fb84ab7;
+}
+@keyframes cambioFondo {
+  0%   { background-image: url(/frontend/css/img/img1.jpg); }
+  33%  { background-image: url(/frontend/css/img/img2.jpg); }
+  66%  { background-image: url(/frontend/css/img/img3.jpg); }
+  100% { background-image: url(/frontend/css/img/img4.jpg); }
+}
+        .navbar-brand-title { font-size: 1.3rem; line-height: 1.1; }
+        .navbar-brand-sub { font-size: .85rem; }
+
+        .hero {
+            background: linear-gradient(135deg, #06746015 0%, #13db3ba7 100%);
+            border-radius: 1rem;
+            padding: 3.5rem 2.5rem;
+        }
+        .hero h1 { font-weight: 700; }
+
+        .icon-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #06746015;
+            color: #13db3ba7;
+            font-size: 1.5rem;
+        }
+
+        .feature-card {
+            border: none;
+            border-radius: .75rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,.06);
+            transition: transform .2s ease, box-shadow .2s ease;
+            height: 100%;
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0,0,0,.10);
+        }
+
+        .carousel-item img {
+            height: 420px;
+            object-fit: cover;
+        }
+
+        .btn-primary {
+            border-radius: 50px;
+            padding: 9px 19px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        .hero {
+            background: transparent;
+        }
+
+        footer a { color: #6c757d; text-decoration: none; }
+        footer a:hover { color: #13db3ba7; }
+        
