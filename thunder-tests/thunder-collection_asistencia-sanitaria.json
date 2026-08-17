@@ -1,0 +1,259 @@
+{
+  "clientName": "Thunder Client",
+  "collectionName": "Plataforma Asistencia Sanitaria",
+  "collectionId": "asistencia-sanitaria-collection-2026",
+  "dateExported": "2026-08-17",
+  "version": "1.1",
+  "folders": [
+    {
+      "_id": "folder_auth",
+      "name": "1. Autenticación y Usuarios",
+      "containerId": "",
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "folder_asistentes",
+      "name": "2. Asistentes Sanitarios",
+      "containerId": "",
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "folder_servicios",
+      "name": "3. Servicios y Solicitudes",
+      "containerId": "",
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "folder_valoraciones",
+      "name": "4. Valoraciones y Reseñas",
+      "containerId": "",
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "folder_chat",
+      "name": "5. Chat y Mensajería",
+      "containerId": "",
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "folder_notificaciones",
+      "name": "6. Notificaciones",
+      "containerId": "",
+      "created": "2026-08-17"
+    }
+  ],
+  "requests": [
+    {
+      "_id": "req_register_asistente",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_auth",
+      "name": "Registro - Asistente Sanitario",
+      "url": "http://localhost:3000/api/auth/register",
+      "method": "POST",
+      "sortNum": 10000,
+      "created": "2026-08-17",
+      "modified": "2026-08-17",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Laura\",\n  \"apellido\": \"Gimenez\",\n  \"email\": \"laura.asistente@gmail.com\",\n  \"telefono\": \"+54 3704 667788\",\n  \"password\": \"123456\",\n  \"confirmPassword\": \"123456\",\n  \"rol\": \"asistente\"\n}"
+      }
+    },
+    {
+      "_id": "req_register_familiar",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_auth",
+      "name": "Registro - Familiar / Tutor",
+      "url": "http://localhost:3000/api/auth/register",
+      "method": "POST",
+      "sortNum": 20000,
+      "created": "2026-08-17",
+      "modified": "2026-08-17",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"nombre\": \"Martin\",\n  \"apellido\": \"Duarte\",\n  \"email\": \"martin.familiar@gmail.com\",\n  \"password\": \"123456\",\n  \"confirmPassword\": \"123456\",\n  \"rol\": \"familiar\"\n}"
+      }
+    },
+    {
+      "_id": "req_login",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_auth",
+      "name": "Login - Asistente o Familiar",
+      "url": "http://localhost:3000/api/auth/login",
+      "method": "POST",
+      "sortNum": 30000,
+      "created": "2026-08-17",
+      "modified": "2026-08-17",
+      "headers": [{ "name": "Content-Type", "value": "application/json" }],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"email\": \"ale@gmail.com\",\n  \"password\": \"123456\"\n}"
+      }
+    },
+    {
+      "_id": "req_me",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_auth",
+      "name": "Usuario Actual (Me)",
+      "url": "http://localhost:3000/api/auth/me",
+      "method": "GET",
+      "sortNum": 40000,
+      "created": "2026-08-17",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{token}}" }]
+    },
+    {
+      "_id": "req_get_asistentes",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_asistentes",
+      "name": "Listar Asistentes (con Filtros)",
+      "url": "http://localhost:3000/api/asistentes?busqueda=&disponible=true",
+      "method": "GET",
+      "sortNum": 50000,
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "req_get_disponibles",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_asistentes",
+      "name": "Listar Asistentes Disponibles Ahora",
+      "url": "http://localhost:3000/api/asistentes/disponibles",
+      "method": "GET",
+      "sortNum": 60000,
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "req_get_asistente_detalle",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_asistentes",
+      "name": "Detalle Público de Asistente por ID",
+      "url": "http://localhost:3000/api/asistentes/1",
+      "method": "GET",
+      "sortNum": 70000,
+      "created": "2026-08-17"
+    },
+    {
+      "_id": "req_put_perfil_asistente",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_asistentes",
+      "name": "Actualizar Perfil Asistente",
+      "url": "http://localhost:3000/api/asistentes/perfil",
+      "method": "PUT",
+      "sortNum": 80000,
+      "created": "2026-08-17",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{token_asistente}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"telefono\": \"+54 3704 768538\",\n  \"descripcion\": \"Licenciada en Enfermería Gerontológica\",\n  \"biografia\": \"Atención humanizada y con altos estándares de calidad.\",\n  \"anios_experiencia\": 8,\n  \"tarifa_hora\": 16.50,\n  \"disponible\": true\n}"
+      }
+    },
+    {
+      "_id": "req_crear_servicio",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_servicios",
+      "name": "Crear Solicitud de Servicio (Familiar)",
+      "url": "http://localhost:3000/api/servicios",
+      "method": "POST",
+      "sortNum": 90000,
+      "created": "2026-08-17",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{token_familiar}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"asistente_id\": 1,\n  \"fecha\": \"2026-09-10\",\n  \"hora\": \"09:00\",\n  \"duracion_horas\": 3,\n  \"descripcion\": \"Cuidado domiciliario y control de medicación.\",\n  \"direccion\": \"Av. 25 de Mayo 1240\"\n}"
+      }
+    },
+    {
+      "_id": "req_listar_servicios",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_servicios",
+      "name": "Listar Servicios del Usuario",
+      "url": "http://localhost:3000/api/servicios",
+      "method": "GET",
+      "sortNum": 100000,
+      "created": "2026-08-17",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{token}}" }]
+    },
+    {
+      "_id": "req_cambiar_estado_servicio",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_servicios",
+      "name": "Cambiar Estado de Servicio",
+      "url": "http://localhost:3000/api/servicios/1/estado",
+      "method": "PUT",
+      "sortNum": 110000,
+      "created": "2026-08-17",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{token_asistente}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"estado\": \"aceptado\",\n  \"notas_asistente\": \"Confirmada la cita para el día 10.\"\n}"
+      }
+    },
+    {
+      "_id": "req_crear_valoracion",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_valoraciones",
+      "name": "Crear Valoración (Familiar)",
+      "url": "http://localhost:3000/api/valoraciones",
+      "method": "POST",
+      "sortNum": 120000,
+      "created": "2026-08-17",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{token_familiar}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"servicio_id\": 1,\n  \"puntuacion\": 5,\n  \"comentario\": \"Excelente servicio y trato excepcional.\"\n}"
+      }
+    },
+    {
+      "_id": "req_get_notificaciones",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_notificaciones",
+      "name": "Listar Notificaciones",
+      "url": "http://localhost:3000/api/notificaciones",
+      "method": "GET",
+      "sortNum": 130000,
+      "created": "2026-08-17",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{token}}" }]
+    },
+    {
+      "_id": "req_enviar_mensaje",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_chat",
+      "name": "Enviar Mensaje de Chat",
+      "url": "http://localhost:3000/api/chat/mensajes",
+      "method": "POST",
+      "sortNum": 140000,
+      "created": "2026-08-17",
+      "headers": [
+        { "name": "Content-Type", "value": "application/json" },
+        { "name": "Authorization", "value": "Bearer {{token}}" }
+      ],
+      "body": {
+        "type": "json",
+        "raw": "{\n  \"conversacion_id\": 1,\n  \"tipo\": \"TEXT\",\n  \"contenido\": \"Hola, ¿cómo estás?\"\n}"
+      }
+    },
+    {
+      "_id": "req_eliminar_mensaje",
+      "colId": "asistencia-sanitaria-collection-2026",
+      "containerId": "folder_chat",
+      "name": "Eliminar Mensaje Propio",
+      "url": "http://localhost:3000/api/chat/mensajes/1",
+      "method": "DELETE",
+      "sortNum": 150000,
+      "created": "2026-08-17",
+      "headers": [{ "name": "Authorization", "value": "Bearer {{token}}" }]
+    }
+  ]
+}
