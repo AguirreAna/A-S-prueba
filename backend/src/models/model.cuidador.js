@@ -1,32 +1,43 @@
-import { db } from "../config/database.js";
+import { Asistente } from "./model.asistente.js";
+import { User } from "./model.user.js";
 
-export const getAllCuidadores = () => {
-  return new Promise((resolve, reject) => {
-    db.query("SELECT * FROM cuidadores", (err, result) => {
-      if (err) reject(err);
-      resolve(result);
-    });
+// Funciones de compatibilidad con código legacy
+export const getAllCuidadores = async () => {
+  const list = await Asistente.findAll({
+    include: [{ model: User, as: "usuario", attributes: ["id", "nombre", "apellido", "email"] }]
+  });
+  return list.map(a => ({
+    id: a.id,
+    nombre: a.usuario ? `${a.usuario.nombre} ${a.usuario.apellido}` : "Sin nombre",
+    telefono: a.telefono,
+    direccion: a.descripcion,
+    experiencia: a.experiencia
+  }));
+};
+
+export const createCuidador = async (nombre, telefono, direccion, experiencia) => {
+  // Crear usuario genérico y asistente vinculado
+  const user = await User.create({
+    nombre,
+    apellido: "Asistente",
+    email: `cuidador_${Date.now()}@asistencia.com`,
+    password: "Password123!",
+    rol: "asistente"
+  });
+  return await Asistente.create({
+    usuario_id: user.id,
+    telefono,
+    descripcion: direccion,
+    experiencia
   });
 };
 
-export const createCuidador = (nombre, telefono, direccion, experiencia) => {
-  return new Promise((resolve, reject) => {
-    db.query(
-      "INSERT INTO cuidadores (nombre, telefono, direccion, experiencia) VALUES (?, ?, ?, ?)",
-      [nombre, telefono, direccion, experiencia],
-      (err, result) => {
-        if (err) reject(err);
-        resolve(result);
-      }
-    );
-  });
+export const deleteCuidador = async (id) => {
+  return await Asistente.destroy({ where: { id } });
 };
 
-export const deleteCuidador = (id) => {
-  return new Promise((resolve, reject) => {
-    db.query("DELETE FROM cuidadores WHERE id = ?", [id], (err, result) => {
-      if (err) reject(err);
-      resolve(result);
-    });
-  });
+export default {
+  getAllCuidadores,
+  createCuidador,
+  deleteCuidador
 };
