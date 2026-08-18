@@ -19,7 +19,13 @@ export const generarToken = (user) => {
 // Registro de usuarios (Asistente o Familiar)
 export const register = async (req, res) => {
   try {
-    const { nombre, apellido, email, password, confirmPassword, rol, telefono } = req.body;
+    const nombre = (req.body.nombre || req.body.name || "").trim();
+    const apellido = (req.body.apellido || req.body.surname || "").trim();
+    const email = (req.body.email || req.body.correo || "").toLowerCase().trim();
+    const password = req.body.password || req.body.contrasena || "";
+    const confirmPassword = req.body.confirmPassword || req.body.confirmarContrasena || password;
+    const rol = (req.body.rol || req.body.role || "familiar").toLowerCase().trim();
+    const telefono = (req.body.telefono || req.body.phone || req.body.matricula || "").trim();
 
     // 1. Validaciones básicas de campos
     if (!nombre || !email || !password) {
@@ -43,7 +49,7 @@ export const register = async (req, res) => {
       });
     }
 
-    const rolNormalizado = (rol || "familiar").toLowerCase();
+    const rolNormalizado = rol === "terapeuta" ? "asistente" : (rol || "familiar");
     if (!["asistente", "familiar", "admin"].includes(rolNormalizado)) {
       return res.status(400).json({
         success: false,
@@ -51,15 +57,8 @@ export const register = async (req, res) => {
       });
     }
 
-    if (rolNormalizado === "asistente" && !telefono) {
-      return res.status(400).json({
-        success: false,
-        message: "El teléfono es obligatorio para los asistentes sanitarios."
-      });
-    }
-
     // 2. Verificar existencia de email
-    const emailExistente = await User.findOne({ where: { email: email.toLowerCase().trim() } });
+    const emailExistente = await User.findOne({ where: { email } });
     if (emailExistente) {
       return res.status(400).json({
         success: false,
@@ -70,9 +69,9 @@ export const register = async (req, res) => {
 
     // 3. Crear usuario
     const nuevoUsuario = await User.create({
-      nombre: nombre.trim(),
-      apellido: (apellido || "").trim(),
-      email: email.toLowerCase().trim(),
+      nombre,
+      apellido,
+      email,
       password, // Hasheado automáticamente por el hook beforeCreate
       rol: rolNormalizado
     });
@@ -81,7 +80,7 @@ export const register = async (req, res) => {
     if (rolNormalizado === "asistente") {
       await Asistente.create({
         usuario_id: nuevoUsuario.id,
-        telefono: telefono ? telefono.trim() : null,
+        telefono: telefono || null,
         descripcion: "Asistente Sanitario profesional",
         biografia: "Cuidados dedicados y profesionales.",
         disponible: true
@@ -89,7 +88,7 @@ export const register = async (req, res) => {
     } else if (rolNormalizado === "familiar") {
       await Familiar.create({
         usuario_id: nuevoUsuario.id,
-        telefono: telefono ? telefono.trim() : null
+        telefono: telefono || null
       });
     }
 
@@ -102,44 +101,42 @@ export const register = async (req, res) => {
       ]
     });
 
-    const token = generarToken(nuevoUsuario);
-
-    const redirectUrl = rolNormalizado === "asistente" ? "/pages/asistente/dashboard.html" : "/pages/familiar/dashboard.html";
+    // 6. Generar JWT
+    const token = generarToken(usuarioCompleto);
 
     return res.status(201).json({
       success: true,
-      msg: "Usuario registrado correctamente",
-      message: "Usuario registrado correctamente",
+      message: "Usuario registrado exitosamente.",
       token,
       user: usuarioCompleto,
-      redirectUrl
+      redirectUrl: rolNormalizado === "asistente" ? "/asistente/dashboard" : "/familiar/dashboard"
     });
   } catch (error) {
     console.error("Error en registro:", error);
     return res.status(500).json({
       success: false,
-      message: "Error al registrar el usuario.",
+      message: "Error interno del servidor al procesar el registro.",
       error: error.message
     });
   }
 };
 
-// Login de usuarios
+// Inicio de sesión (Login unificado)
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const email = (req.body.email || req.body.correo || "").toLowerCase().trim();
+    const password = req.body.password || req.body.contrasena || "";
 
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        msg: "Email y contraseña requeridos",
-        message: "Debe proporcionar su correo electrónico y contraseña."
+        message: "Por favor ingresa tu correo electrónico y contraseña."
       });
     }
 
-    // 1. Buscar usuario
+    // 1. Buscar usuario por email
     const user = await User.findOne({
-      where: { email: email.toLowerCase().trim() },
+      where: { email },
       include: [
         { model: Asistente, as: "asistente" },
         { model: Familiar, as: "familiar" }
@@ -147,65 +144,54 @@ export const login = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({
-        success: false,
-        msg: "Usuario no encontrado",
-        message: "No existe una cuenta registrada con este correo electrónico."
-      });
-    }
-
-    if (!user.activo) {
-      return res.status(403).json({
-        success: false,
-        msg: "Cuenta inactiva",
-        message: "Esta cuenta ha sido desactivada. Por favor contacte al soporte."
-      });
-    }
-
-    // 2. Validar contraseña
-    const esPasswordValido = await user.validarPassword(password);
-    if (!esPasswordValido) {
       return res.status(401).json({
         success: false,
-        msg: "Contraseña incorrecta",
-        message: "La contraseña ingresada es incorrecta."
+        message: "Credenciales inválidas. Usuario no encontrado."
       });
     }
 
-    // 3. Generar Token
+    // 2. Validar contraseña cifrada
+    const passwordValido = await user.validarPassword(password);
+    if (!passwordValido) {
+      return res.status(401).json({
+        success: false,
+        message: "Credenciales inválidas. Contraseña incorrecta."
+      });
+    }
+
+    // 3. Generar token JWT
     const token = generarToken(user);
 
-    const redirectUrl = user.rol === "asistente" ? "/pages/asistente/dashboard.html" : "/pages/familiar/dashboard.html";
-
-    const userSanitized = {
+    // Preparar objeto de respuesta seguro
+    const userResponse = {
       id: user.id,
       nombre: user.nombre,
       apellido: user.apellido,
       email: user.email,
       rol: user.rol,
+      activo: user.activo,
       asistente: user.asistente,
       familiar: user.familiar
     };
 
-    return res.json({
+    return res.status(200).json({
       success: true,
-      msg: "Login exitoso",
       message: "Inicio de sesión exitoso.",
       token,
-      user: userSanitized,
-      redirectUrl
+      user: userResponse,
+      redirectUrl: user.rol === "asistente" ? "/asistente/dashboard" : "/familiar/dashboard"
     });
   } catch (error) {
     console.error("Error en login:", error);
     return res.status(500).json({
       success: false,
-      message: "Error durante el inicio de sesión.",
+      message: "Error interno del servidor al iniciar sesión.",
       error: error.message
     });
   }
 };
 
-// Obtener datos del usuario autenticado actual (/api/auth/me)
+// Obtener información del usuario autenticado
 export const getMe = async (req, res) => {
   try {
     const user = await User.findByPk(req.user.id, {
@@ -223,7 +209,7 @@ export const getMe = async (req, res) => {
       });
     }
 
-    return res.json({
+    return res.status(200).json({
       success: true,
       user
     });
@@ -234,11 +220,4 @@ export const getMe = async (req, res) => {
       error: error.message
     });
   }
-};
-
-export default {
-  register,
-  login,
-  getMe,
-  generarToken
 };
