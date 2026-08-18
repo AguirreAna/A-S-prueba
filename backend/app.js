@@ -31,8 +31,11 @@ app.use(express.urlencoded({ extended: true, limit: "20mb" }));
 const uploadPath = path.resolve(__dirname, "../uploads");
 app.use("/uploads", express.static(uploadPath));
 
-// 3. Servir frontend completo
+// 3. Servir frontend completo y build de React
 const frontendPath = path.resolve(__dirname, "../frontend");
+const reactDistPath = path.resolve(__dirname, "../frontend/dist");
+
+app.use(express.static(reactDistPath));
 app.use(express.static(frontendPath));
 
 // 4. Rutas principales de la API REST (compatibles con prefijo /api y rutas legacy)
@@ -71,12 +74,21 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// 6. Redirigir ruta raíz al index del frontend si no coincide con estáticos
-app.get("/", (req, res) => {
-  res.sendFile(path.join(frontendPath, "pages/index.html"));
+// 6. SPA fallback para React Router (si no es una ruta de API)
+app.use((req, res, next) => {
+  if (req.method !== "GET" || req.path.startsWith("/api") || req.path.startsWith("/uploads") || req.path.startsWith("/socket.io")) {
+    return next();
+  }
+  // Si existe el build de React, enviar index.html de React
+  const reactIndex = path.join(reactDistPath, "index.html");
+  res.sendFile(reactIndex, (err) => {
+    if (err) {
+      res.sendFile(path.join(frontendPath, "pages/index.html"));
+    }
+  });
 });
 
-// 7. Manejo de rutas no encontradas y errores
+// 7. Manejo de rutas no encontradas de API y errores
 app.use((req, res, next) => {
   if (req.path.startsWith("/api") || req.path.startsWith("/auth") || req.path.startsWith("/cuidadores")) {
     return notFoundHandler(req, res, next);
