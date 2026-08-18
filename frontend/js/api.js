@@ -2,7 +2,9 @@
 // CLIENTE HTTP CENTRALIZADO (API) — ASISTENCIA SANITARIA
 // ==========================================================================
 
-const API_BASE_URL = window.location.origin;
+const API_BASE_URL = (window.location.origin && window.location.origin !== "null" && !window.location.origin.startsWith("file"))
+  ? window.location.origin
+  : "http://localhost:3000";
 
 class ApiClient {
   constructor(baseUrl = API_BASE_URL) {
