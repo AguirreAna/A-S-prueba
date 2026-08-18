@@ -5,6 +5,8 @@ import { config } from "../config/config.js";
 let io = null;
 
 export const initSocketIO = (httpServer) => {
+  if (io) return io;
+
   io = new Server(httpServer, {
     cors: {
       origin: "*",
@@ -73,11 +75,13 @@ export const initSocketIO = (httpServer) => {
   return io;
 };
 
-export const getSocketIO = () => {
-  return io;
-};
+export const initChatSocket = initSocketIO;
+export const getSocketIO = () => io;
+export const getIO = getSocketIO;
 
 export default {
   initSocketIO,
-  getSocketIO
+  initChatSocket,
+  getSocketIO,
+  getIO
 };

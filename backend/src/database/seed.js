@@ -322,10 +322,5 @@ export const ejecutarSeed = async () => {
 };
 
 // Si se ejecuta directamente desde CLI: node seed.js
-if (process.argv[1]?.includes("seed.js")) {
-  ejecutarSeed().then(() => {
-    process.exit(0);
-  });
-}
-
+export const seedDatabase = ejecutarSeed;
 export default ejecutarSeed;
