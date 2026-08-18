@@ -30,7 +30,7 @@ export const Especializacion = sequelize.define(
   }
 );
 
-// Tabla intermedia AsistenteEspecializacion
+// Tabla intermedia AsistenteEspecializacion con nombre de índice corto para MySQL (< 64 chars)
 export const AsistenteEspecializacion = sequelize.define(
   "AsistenteEspecializacion",
   {
@@ -60,7 +60,14 @@ export const AsistenteEspecializacion = sequelize.define(
   },
   {
     tableName: "asistente_especializaciones",
-    timestamps: false
+    timestamps: false,
+    indexes: [
+      {
+        name: "ast_esp_uq",
+        unique: true,
+        fields: ["asistente_id", "especializacion_id"]
+      }
+    ]
   }
 );
 

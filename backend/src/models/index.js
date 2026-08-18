@@ -24,13 +24,13 @@ Familiar.belongsTo(User, { foreignKey: "usuario_id", as: "usuario" });
 
 // 3. Asistente N:M Especializacion (vía AsistenteEspecializacion)
 Asistente.belongsToMany(Especializacion, {
-  through: AsistenteEspecializacion,
+  through: { model: AsistenteEspecializacion, unique: false },
   foreignKey: "asistente_id",
   otherKey: "especializacion_id",
   as: "especializaciones"
 });
 Especializacion.belongsToMany(Asistente, {
-  through: AsistenteEspecializacion,
+  through: { model: AsistenteEspecializacion, unique: false },
   foreignKey: "especializacion_id",
   otherKey: "asistente_id",
   as: "asistentes"
